@@ -1,8 +1,9 @@
 # pfSense system tests
 
-The starter playbook waits for pfSense to finish booting, verifies that Ansible
-can execute a module over SSH, and installs the collection's package if needed.
-Add collection-specific tasks after package setup in `playbook.yml`.
+The playbook waits for pfSense to boot, checks Ansible connectivity, and installs
+the WireGuard package if needed. It then creates a tunnel, enables WireGuard,
+adds a peer, and checks the running tunnel and repeat-run idempotence. Use a
+disposable appliance with no existing WireGuard configuration.
 
 ## Appliance image
 
@@ -19,11 +20,9 @@ production credentials out of the image.
 
 ## Package selection
 
-The runner reads the collection name from `galaxy.yml` and defaults to
-`pfSense-pkg-<name>`. For example, `pfsensible.frr` uses `pfSense-pkg-frr`.
-The unrenamed template and `pfsensible.core` default to a package-free smoke test.
-If the package name differs from the collection name, pass its exact name with
-`--package` or set `PFSENSE_PACKAGE`. Use `--package ''` to skip package setup.
+The runner defaults to `pfSense-pkg-WireGuard`. Pass `--package` or set
+`PFSENSE_PACKAGE` to override it. Use `--package ''` to skip package setup
+and run only the appliance connectivity check.
 
 When a package is selected, the runner allows outbound traffic on the VM's WAN.
 If the package is missing, the guest's configured repository must provide it and

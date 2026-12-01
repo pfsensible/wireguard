@@ -1,11 +1,6 @@
-# Template Instructions
+# Ansible Collection - pfsensible.wireguard
 
-This is a template repository.  Use it to create a new collection in the pfsenible namespace.
-Search files for @COLLECTION@ and @PACKAGE@ and replace as appropropriate.  Remove this section when done.
-
-# Ansible Collection - pfsensible.@COLLECTION@
-
-This is a set of modules to allow you to configure @PACKAGE@ on pfSense firewalls with ansible.
+This is a set of modules to allow you to configure WireGuard on pfSense firewalls with ansible.
 
 ## Installation using ansible galaxy
 
@@ -14,13 +9,13 @@ This collection requires ansible-core 2.14 or later.
 To install:
 
 ```
-ansible-galaxy collection install pfsensible.@COLLECTION@
+ansible-galaxy collection install pfsensible.wireguard
 ```
 
 Optionally, you can specify the path of the collection installation with the `-p` option.
 
 ```
-ansible-galaxy collection install pfsensible.@COLLECTION@ -p ./collections
+ansible-galaxy collection install pfsensible.wireguard -p ./collections
 ```
 
 Additionally, you can set the `collections_paths` option in your `ansible.cfg` file to automatically designate install locations.
@@ -50,19 +45,56 @@ Modules must run as root in order to make changes to the system.  By default pfS
 ```
 and then configure sudo so that your user has permission to use sudo.
 
-This package assumes that the @PACKAGE@ pfSense package has been installed.
+This package assumes that the WireGuard pfSense package has been installed.
 ```
-  - name: Install @PACKAGE@
+  - name: Install WireGuard
     package:
       name:
-        - pfSense-pkg-@PACKAGE@
+        - pfSense-pkg-WireGuard
       state: present
 ```
 
 ## Modules
 The following modules are currently available:
 
-* [pfsense_@COLLECTION@](plugins/modules/pfsense_MODULE.py) for configuring @PACKAGE@
+- [pfsense_wireguard_settings](plugins/modules/pfsense_wireguard_settings.py) manages the service and package settings.
+- [pfsense_wireguard_tunnel](plugins/modules/pfsense_wireguard_tunnel.py) manages tunnels by device name.
+- [pfsense_wireguard_peer](plugins/modules/pfsense_wireguard_peer.py) manages peers by tunnel and public key.
+
+Create the tunnel before its peers, then enable the WireGuard service.
+For assigned tunnels, configure the addresses, firewall rules, and routing in pfSense.
+
+Removing a tunnel unassigns its peers. Remove the peer first if you also want it deleted.
+Interface assignments must be removed before the corresponding tunnel can be disabled or deleted.
+
+Run your playbook with `--check --diff` to preview changes to the managed WireGuard
+configuration without saving or applying them. Tunnel deletion previews include any
+peer assignments that would change. The diff shows key changes with redacted values.
+
+See the [pfSense WireGuard package source](https://github.com/pfsense/FreeBSD-ports/tree/devel/net/pfSense-pkg-WireGuard)
+for the XML schema and service apply routines.
+
+### Generate a tunnel private key
+
+On a trusted machine with the WireGuard `wg` utility installed, generate a key for the new tunnel.
+The command creates a file readable only by your user and protects an existing key file from being overwritten.
+
+```sh
+(umask 077 && set -C && wg genkey > tun_wg0.key)
+```
+
+Store the single base64 line from `tun_wg0.key` in Ansible Vault as `vault_wireguard_private_key`,
+then pass it to the tunnel module.
+
+```yaml
+- name: Create the WireGuard tunnel
+  pfsensible.wireguard.pfsense_wireguard_tunnel:
+    name: tun_wg0
+    privatekey: "{{ vault_wireguard_private_key }}"
+```
+
+The module returns the corresponding `public_key` for configuring remote peers. To derive it
+before creating the tunnel, run `wg pubkey < tun_wg0.key`. See the [WireGuard key generation guide](https://www.wireguard.com/quickstart/#key-generation).
 
 ## License
 

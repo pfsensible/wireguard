@@ -1,0 +1,73 @@
+---
+- name: Generate a disposable tunnel key
+  ansible.builtin.command: /usr/bin/wg genkey
+  register: wireguard_key
+  changed_when: false
+  no_log: true
+
+- name: Generate a disposable peer key
+  ansible.builtin.shell: /usr/bin/wg genkey | /usr/bin/wg pubkey
+  register: wireguard_peer
+  changed_when: false
+
+- name: Verify WireGuard configuration and runtime
+  block:
+    - name: Create the tunnel
+      pfsensible.wireguard.pfsense_wireguard_tunnel:
+        name: tun_wg32767
+        privatekey: "{{ wireguard_key.stdout }}"
+        addresses:
+          - address: 192.0.2.10/24
+      register: wireguard_tunnel
+
+    - name: Enable WireGuard
+      pfsensible.wireguard.pfsense_wireguard_settings:
+        enable: true
+
+    - name: Apply a roaming peer
+      pfsensible.wireguard.pfsense_wireguard_peer:
+        tun: tun_wg32767
+        publickey: "{{ wireguard_peer.stdout }}"
+        allowedips:
+          - address: 198.51.100.1/32
+
+    - name: Read the applied public key
+      ansible.builtin.command: /usr/bin/wg show tun_wg32767 public-key
+      register: wireguard_runtime_key
+      changed_when: false
+
+    - name: Read the applied peer and allowed IPs
+      ansible.builtin.command: /usr/bin/wg show tun_wg32767 allowed-ips
+      register: wireguard_runtime_ips
+      changed_when: false
+
+    - name: Repeat the peer task
+      pfsensible.wireguard.pfsense_wireguard_peer:
+        tun: tun_wg32767
+        publickey: "{{ wireguard_peer.stdout }}"
+        allowedips:
+          - address: 198.51.100.1/32
+      register: wireguard_repeat
+
+    - name: Verify the live tunnel, peer, and repeat result
+      ansible.builtin.assert:
+        that:
+          - wireguard_runtime_key.stdout == wireguard_tunnel.public_key
+          - wireguard_peer.stdout in wireguard_runtime_ips.stdout
+          - "'198.51.100.1/32' in wireguard_runtime_ips.stdout"
+          - not wireguard_repeat.changed
+  always:
+    - name: Remove the test peer
+      pfsensible.wireguard.pfsense_wireguard_peer:
+        tun: tun_wg32767
+        publickey: "{{ wireguard_peer.stdout }}"
+        state: absent
+
+    - name: Remove the test tunnel
+      pfsensible.wireguard.pfsense_wireguard_tunnel:
+        name: tun_wg32767
+        state: absent
+
+    - name: Disable WireGuard
+      pfsensible.wireguard.pfsense_wireguard_settings:
+        enable: false
