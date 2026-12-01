@@ -12,3 +12,7 @@
     - name: Prepare the collection's pfSense package
       ansible.builtin.include_tasks: common/install_package.yml
       when: system_package | default('') | length > 0
+
+    - name: Exercise WireGuard on the disposable appliance
+      ansible.builtin.import_tasks: wireguard.yml
+      when: system_package | default('') | length > 0
