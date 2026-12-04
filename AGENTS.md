@@ -1,6 +1,6 @@
 # Repository guide
 
-This is the `pfsensible.@COLLECTION@` Ansible collection. Its modules manage pfSense
+This is the `pfsensible.wireguard` Ansible collection. Its modules manage pfSense
 configuration in `/cf/conf/config.xml` and call pfSense PHP functions to apply
 changes. It builds upon the `pfsensible.core` collection for base functionality.
 
@@ -17,6 +17,18 @@ changes. It builds upon the `pfsensible.core` collection for base functionality.
   Follow the examples in `changelogs/fragments/` for user-facing changes. It uses
   antsibull to manage changelogs.
 
+## Conventions
+
+- Module classes are named `PFSense..Module`.
+- Try to make heavy use of `PFSenseModuleBase` or `PFSenseConfigModuleBase` initalization
+  parameters and base methods, particularly arg_route and boolean handling.
+- Use a `Mixin` suffix for mixin class names.
+- Use parameter names that match the keys stored in config.xml when possible.
+- Omitted parameters should generally not modify an item.
+- Modules should fully support check and diff modes, building on built in
+  support in the base modules.  No commands should be run on the target host in check
+  mode that might modify the system.
+
 ## Verify changes
 
 - Look for the matching test in `tests/unit/plugins/modules/` and its fixture
@@ -24,7 +36,7 @@ changes. It builds upon the `pfsensible.core` collection for base functionality.
   `tests/unit/plugins/module_utils/`. For configuration changes, use the
   existing tests to check saved XML, repeat-run idempotence, and check mode
   where applicable.
-- Run `ansible-test` from a checkout at `ansible_collections/pfsensible/@COLLECTION@`.
+- Run `ansible-test` from a checkout at `ansible_collections/pfsensible/wireguard`.
   The unit tests depend on `community.internal_test_tools`. See the
   [CI workflow](.github/workflows/main.yml) for dependencies, supported Python
   and Ansible versions, and the native XML serializer test commands.

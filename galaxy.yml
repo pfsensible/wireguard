@@ -1,5 +1,5 @@
 namespace: pfsensible
-name: @COLLECTION@
+name: wireguard
 
 # The version of the collection. Must be compatible with semantic versioning
 version: 0.1.0
@@ -10,19 +10,19 @@ readme: README.md
 # A list of the collection's content authors. Can be just the name or in the format 'Full Name <email> (url)
 # @nicks:irc/im.site#channel'
 authors:
-- your name <example@domain.com>
+- Orion Poplawski <orion@nwra.com>
 
 
 ### OPTIONAL but strongly recommended
 # A short summary description of the collection
-description: your collection description
+description: Manage the WireGuard package on pfSense
 
 license:
 - GPL-3.0-or-later
 
 # A list of tags you want to associate with the collection for indexing/searching. A tag name has the same character
 # requirements as 'namespace' and 'name'
-tags: [pfsense, @COLLECTION@]
+tags: [pfsense, wireguard]
 
 # Collections that this collection requires to be installed for it to be usable. The key of the dict is the
 # collection label 'namespace.name'. The value is a version range
@@ -31,22 +31,23 @@ tags: [pfsense, @COLLECTION@]
 dependencies: { pfsensible.core: '>=0.7.2' }
 
 # The URL of the originating SCM repository
-repository: https://github.com/pfsensible/@COLLECTION@
+repository: https://github.com/pfsensible/wireguard
 
 # The URL to any online docs
-documentation: https://github.com/pfsensible/@COLLECTION@/wiki
+documentation: https://github.com/pfsensible/wireguard/wiki
 
 # The URL to the homepage of the collection/project
-homepage: https://github.com/pfsensible/@COLLECTION@
+homepage: https://github.com/pfsensible/wireguard
 
 # The URL to the collection issue tracker
-issues: https://github.com/pfsensible/@COLLECTION@/issues
+issues: https://github.com/pfsensible/wireguard/issues
 
 # A list of file glob-like patterns used to filter any files or directories that should not be included in the build
 # artifact. A pattern is matched from the relative path of the file or directory of the collection directory. This
 # uses 'fnmatch' to match the files or directories. Some directories and files like 'galaxy.yml', '*.pyc', '*.retry',
 # and '.git' are always filtered. Mutually exclusive with 'manifest'
 build_ignore:
+  - .github
   - .gitignore
   - .travis.yml
   - '*.tar.gz'
