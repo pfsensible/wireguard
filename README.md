@@ -9,6 +9,8 @@ This is a set of modules to allow you to configure @PACKAGE@ on pfSense firewall
 
 ## Installation using ansible galaxy
 
+This collection requires ansible-core 2.14 or later.
+
 To install:
 
 ```
