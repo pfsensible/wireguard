@@ -43,10 +43,10 @@ python3 tests/system/run.py --image /path/to/pfsense-ci.qcow2
 The runner boots a temporary overlay and writes logs to `tests/output/system`.
 For another run, use `--output` to select a new or empty directory.
 
-If your tests use `pfsensible.core`, install it with
-`ansible-galaxy collection install 'pfsensible.core:>=0.7.2'` or set
-`ANSIBLE_COLLECTIONS_PATH` to the directory containing its `ansible_collections`
-tree. The runner searches the checkout under test first.
+If your tests use `pfsensible.core`, install the same Git branch as CI with
+`ansible-galaxy collection install 'git+https://github.com/pfsensible/core.git,main'`,
+or set `ANSIBLE_COLLECTIONS_PATH` to the directory containing its
+`ansible_collections` tree. The runner searches the checkout under test first.
 
 ## Run in GitHub Actions
 
