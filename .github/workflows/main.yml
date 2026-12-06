@@ -84,15 +84,16 @@ jobs:
       - name: Install ansible and deps
         run: |
           python -m pip install "ansible-core==${{ matrix.ansible-version }}.*" dnspython parameterized pyyaml
-          ansible-galaxy collection install community.internal_test_tools "pfsensible.core:>=0.7.2"
+          ansible-galaxy collection install community.internal_test_tools 'git+https://github.com/pfsensible/core.git,main'
 
       - name: Run ansible tests
         run: |
           pwd
           mkdir -p ~/.ansible/collections/ansible_collections/pfsensible
           cd ~/.ansible/collections/ansible_collections/pfsensible
-          cp -a "$GITHUB_WORKSPACE" "@COLLECTION@"
-          cd "@COLLECTION@"
+          collection_name="${GITHUB_REPOSITORY##*/}"
+          cp -a "$GITHUB_WORKSPACE" "$collection_name"
+          cd "$collection_name"
           # The checkout action trusts the workspace path. Ansible tests run from this copy.
           git config --global --add safe.directory "$PWD"
           ansible-test sanity --requirements --python ${{ matrix.python-version }}

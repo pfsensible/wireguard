@@ -57,7 +57,7 @@ jobs:
             install --yes --no-install-recommends "${packages[@]}"
           sudo chmod -R a+rX "$APT_ARCHIVE_DIR"
           python -m pip install -r tests/system/requirements.txt
-          ansible-galaxy collection install "pfsensible.core:>=0.7.2"
+          ansible-galaxy collection install 'git+https://github.com/pfsensible/core.git,main'
 
       # Save now so an appliance failure later in the job does not lose the cache.
       - name: Save package downloads
