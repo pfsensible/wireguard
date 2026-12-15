@@ -1,0 +1,19 @@
+ancestor: null
+releases:
+  0.1.0:
+    changes:
+      minor_changes:
+      - Add modules for managing WireGuard settings, tunnels, and peers on pfSense.
+    fragments:
+    - wireguard.yml
+    modules:
+    - description: Manage a WireGuard peer on pfSense.
+      name: pfsense_wireguard_peer
+      namespace: ''
+    - description: Configure global WireGuard settings on pfSense.
+      name: pfsense_wireguard_settings
+      namespace: ''
+    - description: Manage a WireGuard tunnel on pfSense.
+      name: pfsense_wireguard_tunnel
+      namespace: ''
+    release_date: '2026-12-15'

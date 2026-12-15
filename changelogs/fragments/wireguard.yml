@@ -1,3 +1,0 @@
----
-minor_changes:
-  - Add modules for managing WireGuard settings, tunnels, and peers on pfSense.

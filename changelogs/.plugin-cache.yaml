@@ -1,0 +1,36 @@
+objects:
+  role: {}
+plugins:
+  become: {}
+  cache: {}
+  callback: {}
+  cliconf: {}
+  connection: {}
+  eda_event_filter: {}
+  eda_event_source: {}
+  filter: {}
+  httpapi: {}
+  inventory: {}
+  lookup: {}
+  module:
+    pfsense_wireguard_peer:
+      description: Manage a WireGuard peer on pfSense
+      name: pfsense_wireguard_peer
+      namespace: ''
+      version_added: 0.1.0
+    pfsense_wireguard_settings:
+      description: Configure global WireGuard settings on pfSense
+      name: pfsense_wireguard_settings
+      namespace: ''
+      version_added: 0.1.0
+    pfsense_wireguard_tunnel:
+      description: Manage a WireGuard tunnel on pfSense
+      name: pfsense_wireguard_tunnel
+      namespace: ''
+      version_added: 0.1.0
+  netconf: {}
+  shell: {}
+  strategy: {}
+  test: {}
+  vars: {}
+version: 0.1.0
